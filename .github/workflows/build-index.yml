@@ -1,0 +1,71 @@
+name: Build Marketplace Index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "entries/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile plugins.json and repos.json from entries
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import glob
+          import json
+
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          plugins = []
+          for path in sorted(glob.glob("entries/plugins/*/*/*.json")):
+              with open(path, "r", encoding="utf-8") as fh:
+                  plugins.append(json.load(fh))
+
+          skills = []
+          for path in sorted(glob.glob("entries/skills/*/*/*.json")):
+              with open(path, "r", encoding="utf-8") as fh:
+                  skills.append(json.load(fh))
+
+          plugins_doc = {
+              "schemaVersion": 1,
+              "generatedAt": now,
+              "plugins": plugins,
+          }
+          with open("plugins.json", "w", encoding="utf-8") as fh:
+              json.dump(plugins_doc, fh, indent=2)
+              fh.write("\n")
+
+          repos_doc = {
+              "schemaVersion": 1,
+              "updatedAt": now,
+              "repositories": skills,
+          }
+          with open("repos.json", "w", encoding="utf-8") as fh:
+              json.dump(repos_doc, fh, indent=2)
+              fh.write("\n")
+
+          print(f"Indexed {len(plugins)} plugin(s) and {len(skills)} skill repo(s).")
+          PY
+
+      - name: Commit updated index files if changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet plugins.json repos.json; then
+            echo "Index files unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugins.json repos.json
+          git commit -m "chore(index): rebuild plugins.json and repos.json"
+          git push origin main

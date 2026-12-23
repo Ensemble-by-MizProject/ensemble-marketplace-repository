@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T12:00:00Z",
+  "packs": [
+    {
+      "repo": "alice-writes/slow-burn-skills",
+      "owner": "alice-writes",
+      "ownerId": 12345678,
+      "branch": "main",
+      "commitSha": "267eb56cc0190bd30cefddd645d224fe90ef8ad8",
+      "skillCount": 2,
+      "skillIds": [
+        "alice-writes/slow-burn-pacing",
+        "alice-writes/subtext-checker"
+      ],
+      "fetchedAt": "2026-12-18T12:00:00Z",
+      "releaseTag": "v1.0.0-20261220.136022d2ea90",
+      "contentSha256": "136022d2ea90ebca110c5d3a1e9c51e526d9971a5ca53a379e90599db7c8d471",
+      "ciVerdict": "PASS"
+    },
+    {
+      "repo": "bram-drafts/canon-dossiers",
+      "owner": "bram-drafts",
+      "ownerId": 23456789,
+      "branch": "origin",
+      "commitSha": "86d6fa5075313d0f7e540d927a658d75520fcdb0",
+      "skillCount": 2,
+      "skillIds": [
+        "bram-drafts/hogwarts-houses",
+        "bram-drafts/mcu-timeline"
+      ],
+      "fetchedAt": "2026-12-18T12:00:00Z",
+      "releaseTag": "v1.1.0-20261220.3965b474aa52",
+      "contentSha256": "3965b474aa5216da1e9c59a18b0acd69cd7f259c9a34bec853189c35d3089f3c",
+      "ciVerdict": "PASS"
+    },
+    {
+      "repo": "cass-ink/whump-toolkit",
+      "owner": "cass-ink",
+      "ownerId": 34567890,
+      "branch": "main",
+      "commitSha": "89b687405058e1d0d4ec56278f6eee8004c6632f",
+      "skillCount": 1,
+      "skillIds": [
+        "cass-ink/hurt-comfort-beats"
+      ],
+      "fetchedAt": "2026-12-18T12:00:00Z",
+      "releaseTag": "v0.3.0-20261220.6621285af903",
+      "contentSha256": "6621285af90329c7a98bf55de00d99aa159e7e6c1b5f61922ee2a9d756d01c40",
+      "ciVerdict": "PASS"
+    },
+    {
+      "repo": "dex-quill/angst-engine",
+      "owner": "dex-quill",
+      "ownerId": 45678901,
+      "branch": "main",
+      "commitSha": "5dbdbf5b9f31ffc701dc3a1b3d9b62011f35a687",
+      "skillCount": 1,
+      "skillIds": [
+        "dex-quill/angst-escalation"
+      ],
+      "fetchedAt": "2026-12-18T12:00:00Z",
+      "releaseTag": "v1.0.0-20261220.102e5bb668cb",
+      "contentSha256": "102e5bb668cbb77983e8d4f7b4c787c9b2da19fb794f6e78a65a378d82af7250",
+      "ciVerdict": "PASS"
+    },
+    {
+      "repo": "eve-scribe/fluff-pack",
+      "owner": "eve-scribe",
+      "ownerId": 56789012,
+      "branch": "origin",
+      "commitSha": "bf8221c57ebfe6825af82d4a42aaf4860e30ee30",
+      "skillCount": 1,
+      "skillIds": [
+        "eve-scribe/domestic-fluff"
+      ],
+      "fetchedAt": "2026-12-18T12:00:00Z",
+      "releaseTag": "v1.4.2-20261220.31c5da7dc477",
+      "contentSha256": "31c5da7dc4779bf7a0e885be84abd4ef09991be02b96a9c1d4a79e0bd1e09015",
+      "ciVerdict": "PASS"
+    }
+  ],
+  "skills": [
+    {
+      "id": "alice-writes/slow-burn-pacing",
+      "slug": "slow-burn-pacing",
+      "author": "alice-writes",
+      "ownerId": 12345678,
+      "repo": "alice-writes/slow-burn-skills",
+      "branch": "main",
+      "commitSha": "267eb56cc0190bd30cefddd645d224fe90ef8ad8",
+      "title": "Slow Burn Pacing",
+      "description": "Track emotional beats, unspoken tension, and scene transitions across multi-chapter slow-burn drafts.",
+      "version": "1.0.0",
+      "tags": [
+        "romance",
+        "slow-burn",
+        "pacing"
+      ],
+      "byteSize": 2418,
+      "sha256": "952440e4de83931680e34753142e56364d4d12f8eb58e08d3671dfdead000fd1",
+      "rawUrl": "https://raw.githubusercontent.com/alice-writes/slow-burn-skills/267eb56cc0190bd30cefddd645d224fe90ef8ad8/slow-burn-pacing/SKILL.md",
+      "installSpec": "alice-writes/slow-burn-skills@267eb56cc0190bd30cefddd645d224fe90ef8ad8#slow-burn-pacing",
+      "deepLink": "ensemble://install-skill?repo=alice-writes/slow-burn-skills&skill=slow-burn-pacing&sha=267eb56cc0190bd30cefddd645d224fe90ef8ad8&version=1.0.0&tag=v1.0.0-20261220.136022d2ea90",
+      "fandom": "Original Fiction",
+      "releaseTag": "v1.0.0-20261220.136022d2ea90",
+      "contentSha256": "136022d2ea90ebca110c5d3a1e9c51e526d9971a5ca53a379e90599db7c8d471",
+      "ciVerdict": "PASS"
+    },
+    {
+      "id": "alice-writes/subtext-checker",
+      "slug": "subtext-checker",
+      "author": "alice-writes",
+      "ownerId": 12345678,
+      "repo": "alice-writes/slow-burn-skills",
+      "branch": "main",
+      "commitSha": "267eb56cc0190bd30cefddd645d224fe90ef8ad8",
+      "title": "Subtext Checker",
+      "description": "Review dialogue exchanges for layered intent, withheld information, and natural conversational deflection.",
+      "version": "1.2.0",
+      "tags": [
+        "dialogue",
+        "subtext"
+      ],
+      "byteSize": 1940,
+      "sha256": "900dec23d49a3d4919fe35c0e1d052868f4b0f188b137b476ca909798407a4cd",
+      "rawUrl": "https://raw.githubusercontent.com/alice-writes/slow-burn-skills/267eb56cc0190bd30cefddd645d224fe90ef8ad8/subtext-checker/SKILL.md",
+      "installSpec": "alice-writes/slow-burn-skills@267eb56cc0190bd30cefddd645d224fe90ef8ad8#subtext-checker",
+      "deepLink": "ensemble://install-skill?repo=alice-writes/slow-burn-skills&skill=subtext-checker&sha=267eb56cc0190bd30cefddd645d224fe90ef8ad8&version=1.2.0&tag=v1.0.0-20261220.136022d2ea90",
+      "releaseTag": "v1.0.0-20261220.136022d2ea90",
+      "contentSha256": "136022d2ea90ebca110c5d3a1e9c51e526d9971a5ca53a379e90599db7c8d471",
+      "ciVerdict": "PASS"
+    },
+    {
+      "id": "bram-drafts/hogwarts-houses",
+      "slug": "hogwarts-houses",
+      "author": "bram-drafts",
+      "ownerId": 23456789,
+      "repo": "bram-drafts/canon-dossiers",
+      "branch": "origin",
+      "commitSha": "86d6fa5075313d0f7e540d927a658d75520fcdb0",
+      "title": "Hogwarts Houses Dossier",
+      "description": "Reference sorting criteria, common room geography, and historical house traits for canon-faithful scenes.",
+      "version": "1.1.0",
+      "tags": [
+        "canon",
+        "worldbuilding",
+        "reference"
+      ],
+      "byteSize": 3820,
+      "sha256": "2019d2fc5374e16934e14c873867e3dbfb993e634a481003220645285de81068",
+      "rawUrl": "https://raw.githubusercontent.com/bram-drafts/canon-dossiers/86d6fa5075313d0f7e540d927a658d75520fcdb0/hogwarts-houses/SKILL.md",
+      "installSpec": "bram-drafts/canon-dossiers@86d6fa5075313d0f7e540d927a658d75520fcdb0#hogwarts-houses",
+      "deepLink": "ensemble://install-skill?repo=bram-drafts/canon-dossiers&skill=hogwarts-houses&sha=86d6fa5075313d0f7e540d927a658d75520fcdb0&version=1.1.0&tag=v1.1.0-20261220.3965b474aa52",
+      "fandom": "Harry Potter",
+      "releaseTag": "v1.1.0-20261220.3965b474aa52",
+      "contentSha256": "3965b474aa5216da1e9c59a18b0acd69cd7f259c9a34bec853189c35d3089f3c",
+      "ciVerdict": "PASS"
+    },
+    {
+      "id": "bram-drafts/mcu-timeline",
+      "slug": "mcu-timeline",
+      "author": "bram-drafts",
+      "ownerId": 23456789,
+      "repo": "bram-drafts/canon-dossiers",
+      "branch": "origin",
+      "commitSha": "86d6fa5075313d0f7e540d927a658d75520fcdb0",
+      "title": "MCU Timeline Reference",
+      "description": "Cross-check phase milestones, character overlaps, and key historical dates across MCU films and series.",
+      "version": "2.0.1",
+      "tags": [
+        "canon",
+        "timeline",
+        "reference"
+      ],
+      "byteSize": 5140,
+      "sha256": "fadae821ed9e3e7db07b0ec81ac850178c31b6fd8d95ee79c5fb2cff9919e714",
+      "rawUrl": "https://raw.githubusercontent.com/bram-drafts/canon-dossiers/86d6fa5075313d0f7e540d927a658d75520fcdb0/mcu-timeline/SKILL.md",
+      "installSpec": "bram-drafts/canon-dossiers@86d6fa5075313d0f7e540d927a658d75520fcdb0#mcu-timeline",
+      "deepLink": "ensemble://install-skill?repo=bram-drafts/canon-dossiers&skill=mcu-timeline&sha=86d6fa5075313d0f7e540d927a658d75520fcdb0&version=2.0.1&tag=v1.1.0-20261220.3965b474aa52",
+      "fandom": "Marvel Cinematic Universe",
+      "releaseTag": "v1.1.0-20261220.3965b474aa52",
+      "contentSha256": "3965b474aa5216da1e9c59a18b0acd69cd7f259c9a34bec853189c35d3089f3c",
+      "ciVerdict": "PASS"
+    },
+    {
+      "id": "cass-ink/hurt-comfort-beats",
+      "slug": "hurt-comfort-beats",
+      "author": "cass-ink",
+      "ownerId": 34567890,
+      "repo": "cass-ink/whump-toolkit",
+      "branch": "main",
+      "commitSha": "89b687405058e1d0d4ec56278f6eee8004c6632f",
+      "title": "Hurt/Comfort Beats",
+      "description": "Outline recovery pacing, caretaking gestures, and emotional aftermath scenes after high-stakes conflict.",
+      "version": "0.3.0",
+      "tags": [
+        "hurt-comfort",
+        "whump",
+        "pacing"
+      ],
+      "byteSize": 2875,
+      "sha256": "2d6ad175beff52c743829acdea2c6007fc39e1a8b4fecd4e04692a858909f33b",
+      "rawUrl": "https://raw.githubusercontent.com/cass-ink/whump-toolkit/89b687405058e1d0d4ec56278f6eee8004c6632f/hurt-comfort-beats/SKILL.md",
+      "installSpec": "cass-ink/whump-toolkit@89b687405058e1d0d4ec56278f6eee8004c6632f#hurt-comfort-beats",
+      "deepLink": "ensemble://install-skill?repo=cass-ink/whump-toolkit&skill=hurt-comfort-beats&sha=89b687405058e1d0d4ec56278f6eee8004c6632f&version=0.3.0&tag=v0.3.0-20261220.6621285af903",
+      "releaseTag": "v0.3.0-20261220.6621285af903",
+      "contentSha256": "6621285af90329c7a98bf55de00d99aa159e7e6c1b5f61922ee2a9d756d01c40",
+      "ciVerdict": "PASS"
+    },
+    {
+      "id": "dex-quill/angst-escalation",
+      "slug": "angst-escalation",
+      "author": "dex-quill",
+      "ownerId": 45678901,
+      "repo": "dex-quill/angst-engine",
+      "branch": "main",
+      "commitSha": "5dbdbf5b9f31ffc701dc3a1b3d9b62011f35a687",
+      "title": "Angst Escalation",
+      "description": "Structure escalating internal conflict, miscommunication spirals, and high-tension confrontation scenes.",
+      "version": "1.0.0",
+      "tags": [
+        "angst",
+        "conflict",
+        "drama"
+      ],
+      "byteSize": 3290,
+      "sha256": "37f8f52046e5f191bcde60e373c7f4f00b76234c3d0effb32aeaf57ad05d930c",
+      "rawUrl": "https://raw.githubusercontent.com/dex-quill/angst-engine/5dbdbf5b9f31ffc701dc3a1b3d9b62011f35a687/angst-escalation/SKILL.md",
+      "installSpec": "dex-quill/angst-engine@5dbdbf5b9f31ffc701dc3a1b3d9b62011f35a687#angst-escalation",
+      "deepLink": "ensemble://install-skill?repo=dex-quill/angst-engine&skill=angst-escalation&sha=5dbdbf5b9f31ffc701dc3a1b3d9b62011f35a687&version=1.0.0&tag=v1.0.0-20261220.102e5bb668cb",
+      "releaseTag": "v1.0.0-20261220.102e5bb668cb",
+      "contentSha256": "102e5bb668cbb77983e8d4f7b4c787c9b2da19fb794f6e78a65a378d82af7250",
+      "ciVerdict": "PASS"
+    },
+    {
+      "id": "eve-scribe/domestic-fluff",
+      "slug": "domestic-fluff",
+      "author": "eve-scribe",
+      "ownerId": 56789012,
+      "repo": "eve-scribe/fluff-pack",
+      "branch": "origin",
+      "commitSha": "bf8221c57ebfe6825af82d4a42aaf4860e30ee30",
+      "title": "Domestic Fluff Prompts",
+      "description": "Guide low-stakes everyday vignettes, shared routines, and warm slice-of-life character moments.",
+      "version": "1.4.2",
+      "tags": [
+        "fluff",
+        "domestic",
+        "slice-of-life"
+      ],
+      "byteSize": 1765,
+      "sha256": "f58099b4f705c156eb2d33ef1f447163d64930cd3d06e28d99f4b2a098ae71e6",
+      "rawUrl": "https://raw.githubusercontent.com/eve-scribe/fluff-pack/bf8221c57ebfe6825af82d4a42aaf4860e30ee30/domestic-fluff/SKILL.md",
+      "installSpec": "eve-scribe/fluff-pack@bf8221c57ebfe6825af82d4a42aaf4860e30ee30#domestic-fluff",
+      "deepLink": "ensemble://install-skill?repo=eve-scribe/fluff-pack&skill=domestic-fluff&sha=bf8221c57ebfe6825af82d4a42aaf4860e30ee30&version=1.4.2&tag=v1.4.2-20261220.31c5da7dc477",
+      "releaseTag": "v1.4.2-20261220.31c5da7dc477",
+      "contentSha256": "31c5da7dc4779bf7a0e885be84abd4ef09991be02b96a9c1d4a79e0bd1e09015",
+      "ciVerdict": "PASS"
+    }
+  ]
+}

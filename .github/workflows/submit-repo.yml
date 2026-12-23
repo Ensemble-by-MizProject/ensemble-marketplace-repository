@@ -1,0 +1,356 @@
+name: Submit Repo PR
+run-name: "Submit ${{ inputs.package_type }} ${{ inputs.repo_slug }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_type:
+        description: "Submission package type"
+        required: true
+        type: choice
+        options:
+          - plugin
+          - skill
+      repo_slug:
+        description: "Lowercase GitHub repository (owner/repo)"
+        required: true
+        type: string
+      category:
+        description: "Allowlisted category folder name"
+        required: true
+        type: string
+      release_tag:
+        description: "Published GitHub Release tag"
+        required: true
+        type: string
+      submitter_login:
+        description: "Verified GitHub login of submitter"
+        required: true
+        type: string
+      submitter_id:
+        description: "Verified numeric GitHub Account ID of submitter"
+        required: true
+        type: string
+      tags_json:
+        description: "JSON array of normalized tags"
+        required: false
+        default: "[]"
+        type: string
+      notes:
+        description: "Optional review notes"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: submit-${{ inputs.package_type }}-${{ inputs.repo_slug }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  validate-and-open-pr:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout marketplace repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate repository, official CI, and release audit assets
+        id: prep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_TYPE: ${{ inputs.package_type }}
+          REPO_SLUG: ${{ inputs.repo_slug }}
+          CATEGORY: ${{ inputs.category }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SUBMITTER_LOGIN: ${{ inputs.submitter_login }}
+          SUBMITTER_ID: ${{ inputs.submitter_id }}
+          TAGS_JSON: ${{ inputs.tags_json }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import datetime
+          import json
+          import os
+          import re
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          ALLOWED_CATEGORIES = {
+              "plugin": {"workskin", "lore", "export", "proofing", "improvements", "optimizations"},
+              "skill": {"craft", "canon", "publishing", "utility", "lore"},
+          }
+          OFFICIAL_CI_NEEDLE = {
+              "plugin": "ensemble-by-mizproject/ensemble-plugin-scan-ci@",
+              "skill": "ensemble-by-mizproject/ensemble-skillchecks-ci@",
+          }
+          SEALED_SKILL_TAG_RE = re.compile(r"^v\d+\.\d+\.\d+-\d{8}\.[a-f0-9]{12}$")
+          SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+          REPO_RE = re.compile(r"^[a-z0-9_.-]+/[a-z0-9_.-]+$")
+          TAG_RE = re.compile(r"^[a-z0-9-]{2,32}$")
+
+          pkg_type = os.environ["PACKAGE_TYPE"].strip().lower()
+          repo_slug = os.environ["REPO_SLUG"].strip().lower()
+          category = os.environ["CATEGORY"].strip().lower()
+          release_tag = os.environ["RELEASE_TAG"].strip()
+          submitter_login = os.environ["SUBMITTER_LOGIN"].strip()
+          submitter_id_raw = os.environ["SUBMITTER_ID"].strip()
+          notes = os.environ.get("NOTES", "").strip()[:1200]
+          token = os.environ.get("GH_TOKEN", "").strip()
+
+          def fail(msg):
+              print(f"::error::{msg}", file=sys.stderr)
+              sys.exit(1)
+
+          if pkg_type not in ALLOWED_CATEGORIES:
+              fail(f"Unsupported package_type: {pkg_type}")
+          if not REPO_RE.match(repo_slug) or ".." in repo_slug:
+              fail(f"Invalid repo_slug: {repo_slug}")
+          if category not in ALLOWED_CATEGORIES[pkg_type]:
+              fail(f"Invalid category '{category}' for {pkg_type}")
+          if not submitter_id_raw.isdigit() or int(submitter_id_raw) <= 0:
+              fail(f"Invalid submitter_id: {submitter_id_raw}")
+          submitter_id = int(submitter_id_raw)
+          if not submitter_login or not re.match(r"^[A-Za-z0-9-]+$", submitter_login):
+              fail(f"Invalid submitter_login: {submitter_login}")
+          if not release_tag or len(release_tag) > 100 or ".." in release_tag:
+              fail(f"Invalid release_tag: {release_tag}")
+
+          try:
+              raw_tags = json.loads(os.environ.get("TAGS_JSON", "[]") or "[]")
+          except json.JSONDecodeError:
+              fail("tags_json must be valid JSON")
+          if not isinstance(raw_tags, list):
+              fail("tags_json must be a JSON array")
+          tags = []
+          for t in raw_tags[:8]:
+              if isinstance(t, str) and TAG_RE.match(t.strip()):
+                  if t.strip() not in tags:
+                      tags.append(t.strip())
+
+          def gh_get(url, accept="application/vnd.github+json"):
+              req = urllib.request.Request(
+                  url,
+                  headers={
+                      "Accept": accept,
+                      "User-Agent": "ensemble-marketplace-submit-ci",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      **({"Authorization": f"Bearer {token}"} if token else {}),
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      return resp.read().decode("utf-8")
+              except urllib.error.HTTPError as e:
+                  fail(f"GitHub request failed ({e.code}) for {url}")
+              except Exception as e:
+                  fail(f"Network error for {url}: {e}")
+
+          def gh_json(url):
+              return json.loads(gh_get(url))
+
+          def download_json(url):
+              req = urllib.request.Request(
+                  url,
+                  headers={
+                      "Accept": "application/json, text/plain, */*",
+                      "User-Agent": "ensemble-marketplace-submit-ci",
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      raw = resp.read(2 * 1024 * 1024).decode("utf-8")
+                      return json.loads(raw)
+              except Exception as e:
+                  fail(f"Failed to download or parse JSON asset from {url}: {e}")
+
+          meta = gh_json(f"https://api.github.com/repos/{repo_slug}")
+          if meta.get("private") or meta.get("archived") or meta.get("disabled"):
+              fail("Repository must be public, active, and not archived.")
+
+          owner_login = (meta.get("owner") or {}).get("login", "")
+          owner_id = (meta.get("owner") or {}).get("id")
+          owner_type = (meta.get("owner") or {}).get("type", "")
+          if owner_type != "Organization" and owner_login.lower() != submitter_login.lower():
+              fail(f"Submitter @{submitter_login} does not own {repo_slug}.")
+
+          # Verify official Ensemble CI workflow is onboarded.
+          needle = OFFICIAL_CI_NEEDLE[pkg_type]
+          wf_dir = gh_json(f"https://api.github.com/repos/{repo_slug}/contents/.github/workflows")
+          if not isinstance(wf_dir, list):
+              fail("Repository has no .github/workflows directory.")
+
+          matched_wf_paths = []
+          for entry in wf_dir:
+              name = str(entry.get("name", ""))
+              if not name.endswith((".yml", ".yaml")):
+                  continue
+              file_data = gh_json(entry["url"])
+              content_b64 = file_data.get("content", "")
+              if not content_b64:
+                  continue
+              text = base64.b64decode(content_b64).decode("utf-8", errors="ignore")
+              if needle in text.lower():
+                  matched_wf_paths.append(entry["path"])
+
+          if not matched_wf_paths:
+              fail(f"Official Ensemble CI ({needle}v1) not found in .github/workflows.")
+
+          # Confirm at least one completed successful run for the official CI workflow.
+          runs_payload = gh_json(f"https://api.github.com/repos/{repo_slug}/actions/runs?status=completed&per_page=25")
+          wf_runs = runs_payload.get("workflow_runs") or []
+          passed_run = next(
+              (r for r in wf_runs if r.get("path") in matched_wf_paths and r.get("conclusion") == "success"),
+              None,
+          )
+          if not passed_run:
+              fail(f"No passing GitHub Actions run found for {matched_wf_paths}.")
+
+          # Validate published release & required audit assets.
+          encoded_tag = urllib.parse.quote(release_tag, safe="")
+          release = gh_json(f"https://api.github.com/repos/{repo_slug}/releases/tags/{encoded_tag}")
+          if release.get("draft"):
+              fail("Release must be published (not a draft).")
+
+          assets = release.get("assets") or []
+          asset_map = {str(a.get("name", "")): str(a.get("browser_download_url", "")) for a in assets}
+          audit_verdict = "PASS"
+
+          if pkg_type == "skill":
+              if not SEALED_SKILL_TAG_RE.match(release_tag):
+                  fail(f"Skill release tag must match vMAJOR.MINOR.PATCH-YYYYMMDD.<12hex>; got {release_tag}.")
+              for req_asset in ("bundle-manifest.json", "skills-index.json"):
+                  if req_asset not in asset_map:
+                      fail(f"Missing required skill release asset: {req_asset}")
+              manifest = download_json(asset_map["bundle-manifest.json"])
+              skills_index = download_json(asset_map["skills-index.json"])
+              if not isinstance(manifest, dict) or not isinstance(skills_index, dict):
+                  fail("Skill release manifest/index must be JSON objects.")
+              audit_verdict = str(manifest.get("verdict") or "PASS").upper()
+              if audit_verdict not in {"PASS", "WARN"}:
+                  fail(f"Skill bundle verdict must be PASS or WARN; got {audit_verdict}.")
+          else:
+              er_assets = [n for n in asset_map if n.lower().endswith(".er")]
+              if not er_assets:
+                  fail("Plugin release must include at least one compiled .er package asset.")
+              for req_asset in ("plugin-manifest.json", "behavioral-audit-report.json", "SHA256SUMS.txt"):
+                  if req_asset not in asset_map:
+                      fail(f"Missing required plugin release asset: {req_asset}")
+              p_manifest = download_json(asset_map["plugin-manifest.json"])
+              if p_manifest.get("schemaVersion") != 1:
+                  fail("plugin-manifest.json schemaVersion must be 1.")
+              if not SEMVER_RE.match(str(p_manifest.get("version", ""))):
+                  fail("plugin-manifest.json version must be strict SemVer (MAJOR.MINOR.PATCH).")
+              audit = download_json(asset_map["behavioral-audit-report.json"])
+              audit_verdict = str(audit.get("verdict", "")).upper()
+              if audit_verdict not in {"PASS", "WARN"}:
+                  fail(f"behavioral-audit-report.json verdict must be PASS or WARN; got {audit_verdict}.")
+
+          owner, repo = repo_slug.split("/", 1)
+          slug = f"{owner}--{repo}"
+          entry_dir = f"entries/{pkg_type}s/{category}/{submitter_id}"
+          entry_path = f"{entry_dir}/{slug}.json"
+          os.makedirs(entry_dir, exist_ok=True)
+
+          entry_doc = {
+              "schemaVersion": 1,
+              "packageType": pkg_type,
+              "repo": repo_slug,
+              "repoUrl": meta.get("html_url") or f"https://github.com/{repo_slug}",
+              "description": (meta.get("description") or "").strip(),
+              "repoOwnerId": owner_id,
+              "submitterLogin": submitter_login,
+              "submitterGithubId": submitter_id,
+              "category": category,
+              "tags": tags,
+              "releaseTag": release_tag,
+              "releaseUrl": release.get("html_url") or f"https://github.com/{repo_slug}/releases/tag/{release_tag}",
+              "ciWorkflow": matched_wf_paths[0],
+              "ciRunUrl": passed_run.get("html_url") or "",
+              "auditVerdict": audit_verdict,
+              "assets": sorted(asset_map.keys()),
+              "submittedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "notes": notes,
+          }
+
+          with open(entry_path, "w", encoding="utf-8") as fh:
+              json.dump(entry_doc, fh, indent=2)
+              fh.write("\n")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"slug={slug}\n")
+              out.write(f"entry_path={entry_path}\n")
+              out.write(f"branch=submit/{pkg_type}/{slug}\n")
+              out.write(f"verdict={audit_verdict}\n")
+              out.write(f"ci_run_url={passed_run.get('html_url') or ''}\n")
+              out.write(f"release_url={entry_doc['releaseUrl']}\n")
+          print(f"Validated {repo_slug} ({pkg_type}) -> {entry_path}")
+          PY
+
+      - name: Commit entry and open or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.prep.outputs.branch }}
+          ENTRY_PATH: ${{ steps.prep.outputs.entry_path }}
+          PACKAGE_TYPE: ${{ inputs.package_type }}
+          REPO_SLUG: ${{ inputs.repo_slug }}
+          CATEGORY: ${{ inputs.category }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SUBMITTER_LOGIN: ${{ inputs.submitter_login }}
+          SUBMITTER_ID: ${{ inputs.submitter_id }}
+          VERDICT: ${{ steps.prep.outputs.verdict }}
+          CI_RUN_URL: ${{ steps.prep.outputs.ci_run_url }}
+          RELEASE_URL: ${{ steps.prep.outputs.release_url }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "${BRANCH}"
+          git add "${ENTRY_PATH}"
+          if git diff --cached --quiet; then
+            echo "No changes to commit for ${ENTRY_PATH}."
+            exit 0
+          fi
+          git commit -m "index(${PACKAGE_TYPE}): add ${REPO_SLUG} (${RELEASE_TAG})"
+          git push --force-with-lease origin "${BRANCH}"
+
+          PR_BODY=$(cat <<EOF
+          Automated submission for \`${REPO_SLUG}\` (**${PACKAGE_TYPE}**).
+
+          - **Entry Path:** \`${ENTRY_PATH}\`
+          - **Category:** \`${CATEGORY}\`
+          - **Release Tag:** [\`${RELEASE_TAG}\`](${RELEASE_URL})
+          - **Official CI Run:** [Passed](${CI_RUN_URL})
+          - **Audit Verdict:** \`${VERDICT}\`
+          - **Verified Submitter:** \`@${SUBMITTER_LOGIN}\` (GitHub Account ID \`${SUBMITTER_ID}\`)
+
+          Maintainers: inspect the entry and release audit assets before merging into \`main\`.
+          EOF
+          )
+
+          EXISTING_PR=$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')
+          if [ -n "${EXISTING_PR}" ]; then
+            gh pr edit "${EXISTING_PR}" --title "Add ${PACKAGE_TYPE}: ${REPO_SLUG} (${RELEASE_TAG})" --body "${PR_BODY}"
+          else
+            gh pr create \
+              --base main \
+              --head "${BRANCH}" \
+              --title "Add ${PACKAGE_TYPE}: ${REPO_SLUG} (${RELEASE_TAG})" \
+              --body "${PR_BODY}" \
+              --label "submission" \
+              --label "${PACKAGE_TYPE}" \
+              --label "trust-review" || \
+            gh pr create \
+              --base main \
+              --head "${BRANCH}" \
+              --title "Add ${PACKAGE_TYPE}: ${REPO_SLUG} (${RELEASE_TAG})" \
+              --body "${PR_BODY}"
+          fi
