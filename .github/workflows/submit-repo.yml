@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout marketplace repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
@@ -156,7 +156,32 @@ jobs:
           def gh_json(url):
               return json.loads(gh_get(url))
 
+          ALLOWED_ASSET_HOSTS = {
+              "github.com",
+              "objects.githubusercontent.com",
+              "release-assets.githubusercontent.com",
+          }
+
+          def safe_github_url(raw_url):
+              clean = str(raw_url or "").strip()
+              if not clean or any(ord(c) < 32 or ord(c) == 127 for c in clean):
+                  return ""
+              parsed = urllib.parse.urlparse(clean)
+              if parsed.scheme != "https" or parsed.username or parsed.password:
+                  return ""
+              if (parsed.hostname or "").lower() != "github.com":
+                  return ""
+              return clean
+
           def download_json(url):
+              parsed = urllib.parse.urlparse(str(url or "").strip())
+              if (
+                  parsed.scheme != "https"
+                  or parsed.username
+                  or parsed.password
+                  or (parsed.hostname or "").lower() not in ALLOWED_ASSET_HOSTS
+              ):
+                  fail(f"Blocked untrusted asset URL host: {url}")
               req = urllib.request.Request(
                   url,
                   headers={
@@ -259,11 +284,14 @@ jobs:
           entry_path = f"{entry_dir}/{slug}.json"
           os.makedirs(entry_dir, exist_ok=True)
 
+          ci_run_url = safe_github_url(passed_run.get("html_url"))
+          release_url = safe_github_url(release.get("html_url")) or f"https://github.com/{repo_slug}/releases/tag/{encoded_tag}"
+
           entry_doc = {
               "schemaVersion": 1,
               "packageType": pkg_type,
               "repo": repo_slug,
-              "repoUrl": meta.get("html_url") or f"https://github.com/{repo_slug}",
+              "repoUrl": safe_github_url(meta.get("html_url")) or f"https://github.com/{repo_slug}",
               "description": (meta.get("description") or "").strip(),
               "repoOwnerId": owner_id,
               "submitterLogin": submitter_login,
@@ -271,9 +299,9 @@ jobs:
               "category": category,
               "tags": tags,
               "releaseTag": release_tag,
-              "releaseUrl": release.get("html_url") or f"https://github.com/{repo_slug}/releases/tag/{release_tag}",
+              "releaseUrl": release_url,
               "ciWorkflow": matched_wf_paths[0],
-              "ciRunUrl": passed_run.get("html_url") or "",
+              "ciRunUrl": ci_run_url,
               "auditVerdict": audit_verdict,
               "assets": sorted(asset_map.keys()),
               "submittedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -284,13 +312,28 @@ jobs:
               json.dump(entry_doc, fh, indent=2)
               fh.write("\n")
 
+          pr_body_lines = [
+              f"Automated submission for `{repo_slug}` (**{pkg_type}**).",
+              "",
+              f"- **Entry Path:** `{entry_path}`",
+              f"- **Category:** `{category}`",
+              f"- **Release Tag:** [`{release_tag}`]({release_url})",
+              f"- **Official CI Run:** [Passed]({ci_run_url})" if ci_run_url else "- **Official CI Run:** Passed",
+              f"- **Audit Verdict:** `{audit_verdict}`",
+              f"- **Verified Submitter:** `@{submitter_login}` (GitHub Account ID `{submitter_id}`)",
+              "",
+              "Maintainers: inspect the entry and release audit assets before merging into `main`.",
+          ]
+          with open("/tmp/pr-body.md", "w", encoding="utf-8") as body_fh:
+              body_fh.write("\n".join(pr_body_lines) + "\n")
+
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"slug={slug}\n")
               out.write(f"entry_path={entry_path}\n")
               out.write(f"branch=submit/{pkg_type}/{slug}\n")
               out.write(f"verdict={audit_verdict}\n")
-              out.write(f"ci_run_url={passed_run.get('html_url') or ''}\n")
-              out.write(f"release_url={entry_doc['releaseUrl']}\n")
+              out.write(f"ci_run_url={ci_run_url}\n")
+              out.write(f"release_url={release_url}\n")
           print(f"Validated {repo_slug} ({pkg_type}) -> {entry_path}")
           PY
 
@@ -301,13 +344,7 @@ jobs:
           ENTRY_PATH: ${{ steps.prep.outputs.entry_path }}
           PACKAGE_TYPE: ${{ inputs.package_type }}
           REPO_SLUG: ${{ inputs.repo_slug }}
-          CATEGORY: ${{ inputs.category }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-          SUBMITTER_LOGIN: ${{ inputs.submitter_login }}
-          SUBMITTER_ID: ${{ inputs.submitter_id }}
-          VERDICT: ${{ steps.prep.outputs.verdict }}
-          CI_RUN_URL: ${{ steps.prep.outputs.ci_run_url }}
-          RELEASE_URL: ${{ steps.prep.outputs.release_url }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -322,29 +359,15 @@ jobs:
           git commit -m "index(${PACKAGE_TYPE}): add ${REPO_SLUG} (${RELEASE_TAG})"
           git push --force-with-lease origin "${BRANCH}"
 
-          PR_BODY=$(cat <<EOF
-          Automated submission for \`${REPO_SLUG}\` (**${PACKAGE_TYPE}**).
-
-          - **Entry Path:** \`${ENTRY_PATH}\`
-          - **Category:** \`${CATEGORY}\`
-          - **Release Tag:** [\`${RELEASE_TAG}\`](${RELEASE_URL})
-          - **Official CI Run:** [Passed](${CI_RUN_URL})
-          - **Audit Verdict:** \`${VERDICT}\`
-          - **Verified Submitter:** \`@${SUBMITTER_LOGIN}\` (GitHub Account ID \`${SUBMITTER_ID}\`)
-
-          Maintainers: inspect the entry and release audit assets before merging into \`main\`.
-          EOF
-          )
-
           EXISTING_PR=$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')
           if [ -n "${EXISTING_PR}" ]; then
-            gh pr edit "${EXISTING_PR}" --title "Add ${PACKAGE_TYPE}: ${REPO_SLUG} (${RELEASE_TAG})" --body "${PR_BODY}"
+            gh pr edit "${EXISTING_PR}" --title "Add ${PACKAGE_TYPE}: ${REPO_SLUG} (${RELEASE_TAG})" --body-file /tmp/pr-body.md
           else
             gh pr create \
               --base main \
               --head "${BRANCH}" \
               --title "Add ${PACKAGE_TYPE}: ${REPO_SLUG} (${RELEASE_TAG})" \
-              --body "${PR_BODY}" \
+              --body-file /tmp/pr-body.md \
               --label "submission" \
               --label "${PACKAGE_TYPE}" \
               --label "trust-review" || \
@@ -352,5 +375,5 @@ jobs:
               --base main \
               --head "${BRANCH}" \
               --title "Add ${PACKAGE_TYPE}: ${REPO_SLUG} (${RELEASE_TAG})" \
-              --body "${PR_BODY}"
+              --body-file /tmp/pr-body.md
           fi
