@@ -10,8 +10,9 @@ Entries are stored one file per submitted repository to avoid PR merge conflicts
   - Allowed categories: `workskin`, `lore`, `export`, `proofing`, `improvements`, `optimizations`
 - `entries/skills/<category>/<github_id>/<owner>--<repo>.json`
   - Allowed categories: `craft`, `canon`, `publishing`, `utility`, `lore`
+  - Optional canonical `subcategory` field validated by `submit-repo.yml` against the Ensemble 5-category / 18-subcategory taxonomy.
 
-Combined index manifests (`plugins.json`, `repos.json`) are rebuilt automatically by `.github/workflows/build-index.yml` whenever `entries/**` changes on `main`.
+Combined index manifests (`plugins.json`, `repos.json`, and `catalog.json`) are rebuilt automatically by `.github/workflows/build-index.yml` whenever `entries/**` changes on `main`. For approved skill repositories, `catalog.json` (`schemaVersion: 1`) pulls `bundle-manifest.json` and `skills-index.json` from each sealed GitHub Release (allowlisted GitHub hosts only) and preserves `category`, `subcategory`, `fandom`, and `tags` for Ensemble Desktop and the web marketplace.
 
 ## Automated Submission Workflow
 

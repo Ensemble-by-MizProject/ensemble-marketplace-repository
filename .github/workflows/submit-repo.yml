@@ -19,6 +19,11 @@ on:
         description: "Allowlisted category folder name"
         required: true
         type: string
+      subcategory:
+        description: "Optional canonical skill subcategory"
+        required: false
+        default: ""
+        type: string
       release_tag:
         description: "Published GitHub Release tag"
         required: true
@@ -66,6 +71,7 @@ jobs:
           PACKAGE_TYPE: ${{ inputs.package_type }}
           REPO_SLUG: ${{ inputs.repo_slug }}
           CATEGORY: ${{ inputs.category }}
+          SUBCATEGORY: ${{ inputs.subcategory }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           SUBMITTER_LOGIN: ${{ inputs.submitter_login }}
           SUBMITTER_ID: ${{ inputs.submitter_id }}
@@ -87,6 +93,36 @@ jobs:
               "plugin": {"workskin", "lore", "export", "proofing", "improvements", "optimizations"},
               "skill": {"craft", "canon", "publishing", "utility", "lore"},
           }
+          ALLOWED_SKILL_SUBCATEGORIES = {
+              "craft": {
+                  "prose-and-dialogue",
+                  "pacing-and-structure",
+                  "character-and-relationships",
+                  "genre-and-tone",
+              },
+              "canon": {
+                  "fandom-mechanics",
+                  "fandom-dossier",
+                  "timeline-and-continuity",
+                  "crossover-integration",
+              },
+              "lore": {
+                  "descriptive-world",
+                  "magic-and-power-systems",
+                  "factions-and-politics",
+                  "lore-graph-templates",
+              },
+              "publishing": {
+                  "workskin-and-layout",
+                  "tagging-and-metadata",
+                  "html-and-accessibility",
+              },
+              "utility": {
+                  "beta-and-proofing",
+                  "research-and-intake",
+                  "localization-and-scripts",
+              },
+          }
           OFFICIAL_CI_NEEDLE = {
               "plugin": "ensemble-by-mizproject/ensemble-plugin-scan-ci@",
               "skill": "ensemble-by-mizproject/ensemble-skillchecks-ci@",
@@ -99,6 +135,7 @@ jobs:
           pkg_type = os.environ["PACKAGE_TYPE"].strip().lower()
           repo_slug = os.environ["REPO_SLUG"].strip().lower()
           category = os.environ["CATEGORY"].strip().lower()
+          subcategory = os.environ.get("SUBCATEGORY", "").strip().lower()
           release_tag = os.environ["RELEASE_TAG"].strip()
           submitter_login = os.environ["SUBMITTER_LOGIN"].strip()
           submitter_id_raw = os.environ["SUBMITTER_ID"].strip()
@@ -115,6 +152,11 @@ jobs:
               fail(f"Invalid repo_slug: {repo_slug}")
           if category not in ALLOWED_CATEGORIES[pkg_type]:
               fail(f"Invalid category '{category}' for {pkg_type}")
+          if pkg_type == "skill":
+              if subcategory and subcategory not in ALLOWED_SKILL_SUBCATEGORIES[category]:
+                  fail(f"Invalid subcategory '{subcategory}' for skill category '{category}'")
+          else:
+              subcategory = ""
           if not submitter_id_raw.isdigit() or int(submitter_id_raw) <= 0:
               fail(f"Invalid submitter_id: {submitter_id_raw}")
           submitter_id = int(submitter_id_raw)
@@ -297,6 +339,7 @@ jobs:
               "submitterLogin": submitter_login,
               "submitterGithubId": submitter_id,
               "category": category,
+              **({"subcategory": subcategory} if subcategory else {}),
               "tags": tags,
               "releaseTag": release_tag,
               "releaseUrl": release_url,
@@ -317,6 +360,7 @@ jobs:
               "",
               f"- **Entry Path:** `{entry_path}`",
               f"- **Category:** `{category}`",
+              *([f"- **Subcategory:** `{subcategory}`"] if subcategory else []),
               f"- **Release Tag:** [`{release_tag}`]({release_url})",
               f"- **Official CI Run:** [Passed]({ci_run_url})" if ci_run_url else "- **Official CI Run:** Passed",
               f"- **Audit Verdict:** `{audit_verdict}`",
