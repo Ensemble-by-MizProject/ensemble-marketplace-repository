@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "packageType": "plugin",
+  "repo": "mizumo-prjkt/dictionary-ensemble-plugin",
+  "repoUrl": "https://github.com/Mizumo-prjkt/dictionary-ensemble-plugin",
+  "description": "",
+  "repoOwnerId": 70519093,
+  "submitterLogin": "Mizumo-prjkt",
+  "submitterGithubId": 70519093,
+  "category": "improvements",
+  "tags": [
+    "general-improvements",
+    "ao3-formatting",
+    "proofing",
+    "dictionary"
+  ],
+  "releaseTag": "v1.0.0",
+  "releaseUrl": "https://github.com/Mizumo-prjkt/dictionary-ensemble-plugin/releases/tag/v1.0.0",
+  "ciWorkflow": ".github/workflows/plugin-release.yml",
+  "ciRunUrl": "https://github.com/Mizumo-prjkt/dictionary-ensemble-plugin/actions/runs/52171570967",
+  "auditVerdict": "PASS",
+  "assets": [
+    "SHA256SUMS.txt",
+    "behavioral-audit-report.json",
+    "dictionary_thesaurus.er",
+    "plugin-manifest.json"
+  ],
+  "submittedAt": "2026-12-29T12:58:45Z",
+  "notes": ""
+}
