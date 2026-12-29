@@ -1,6 +1,56 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T22:07:33Z",
-  "packs": [],
-  "skills": []
+  "generatedAt": "2026-12-29T12:53:49Z",
+  "packs": [
+    {
+      "repo": "mizumo-prjkt/genshin-impact-ensemble-skill",
+      "owner": "mizumo-prjkt",
+      "ownerId": 70519093,
+      "branch": "v1.1.0-20261227.d10af46c2f30",
+      "releaseTag": "v1.1.0-20261227.d10af46c2f30",
+      "contentSha256": "d10af46c2f30f18880d84384360e22448286ced7c95eec36f1b4e6fa7b314b8b",
+      "ciVerdict": "PASS",
+      "commitSha": "00e610b91f52dd303aefdacefc86b86da4eb5fd2",
+      "skillCount": 1,
+      "skillIds": [
+        "mizumo-prjkt/genshin-impact-ensemble-skill#genshin-impact-fanfic-craft"
+      ],
+      "fetchedAt": "2026-12-29T12:53:49Z",
+      "category": "craft",
+      "subcategory": "prose-and-dialogue"
+    }
+  ],
+  "skills": [
+    {
+      "id": "mizumo-prjkt/genshin-impact-ensemble-skill#genshin-impact-fanfic-craft",
+      "slug": "genshin-impact-fanfic-craft",
+      "author": "mizumo-prjkt",
+      "ownerId": 70519093,
+      "repo": "mizumo-prjkt/genshin-impact-ensemble-skill",
+      "branch": "v1.1.0-20261227.d10af46c2f30",
+      "releaseTag": "v1.1.0-20261227.d10af46c2f30",
+      "contentSha256": "d10af46c2f30f18880d84384360e22448286ced7c95eec36f1b4e6fa7b314b8b",
+      "ciVerdict": "PASS",
+      "commitSha": "00e610b91f52dd303aefdacefc86b86da4eb5fd2",
+      "title": "genshin-impact-fanfic-craft",
+      "description": "Descriptive, unbiased Genshin Impact fanfic guide covering Teyvat elemental reactions, regional world mechanics (including evolving Nod-Krai systems), live wiki verification with VirusTotal/Safe Browsing audit, offline author collaboration fallback, author-directive primacy, and AO3 metadata.",
+      "version": "1.1.0",
+      "tags": [
+        "genshin-impact",
+        "elemental-reactions",
+        "world-mechanics",
+        "lore",
+        "characterization",
+        "ao3"
+      ],
+      "byteSize": 9945,
+      "sha256": "df7a394b8cb189dc20512463574c4b4ff1159ad74eafa1d6dbaacf82731f2b0d",
+      "rawUrl": "https://raw.githubusercontent.com/mizumo-prjkt/genshin-impact-ensemble-skill/00e610b91f52dd303aefdacefc86b86da4eb5fd2/genshin-impact-fanfic-craft/SKILL.md",
+      "installSpec": "mizumo-prjkt/genshin-impact-ensemble-skill@00e610b91f52dd303aefdacefc86b86da4eb5fd2#genshin-impact-fanfic-craft",
+      "deepLink": "ensemble://install-skill?repo=mizumo-prjkt%2Fgenshin-impact-ensemble-skill&commit=00e610b91f52dd303aefdacefc86b86da4eb5fd2&slug=genshin-impact-fanfic-craft",
+      "category": "canon",
+      "subcategory": "fandom-mechanics",
+      "fandom": "Genshin Impact"
+    }
+  ]
 }
