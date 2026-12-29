@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "packageType": "skill",
+  "repo": "mizumo-prjkt/genshin-impact-ensemble-skill",
+  "repoUrl": "https://github.com/Mizumo-prjkt/genshin-impact-ensemble-skill",
+  "description": "A Skill.md to Help Agents write better Genshin Impact Fanfics",
+  "repoOwnerId": 70519093,
+  "submitterLogin": "Mizumo-prjkt",
+  "submitterGithubId": 70519093,
+  "category": "craft",
+  "subcategory": "prose-and-dialogue",
+  "tags": [
+    "general-improvements",
+    "accessibility",
+    "dialogue"
+  ],
+  "releaseTag": "v1.1.0-20261227.d10af46c2f30",
+  "releaseUrl": "https://github.com/Mizumo-prjkt/genshin-impact-ensemble-skill/releases/tag/v1.1.0-20261227.d10af46c2f30",
+  "ciWorkflow": ".github/workflows/skills-ci.yml",
+  "ciRunUrl": "https://github.com/Mizumo-prjkt/genshin-impact-ensemble-skill/actions/runs/52183162795",
+  "auditVerdict": "PASS",
+  "assets": [
+    "bundle-manifest.json",
+    "ensemble-skills-v1.1.0-20261227.d10af46c2f30.sha256",
+    "ensemble-skills-v1.1.0-20261227.d10af46c2f30.tar.gz",
+    "ensemble-skills-v1.1.0-20261227.d10af46c2f30.zip",
+    "skills-index.json",
+    "verdict-summary.md"
+  ],
+  "submittedAt": "2026-12-29T12:53:08Z",
+  "notes": ""
+}
